@@ -1,0 +1,92 @@
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:unix_socket=/var/run/mysqld/mysqld.sock;dbname=information_schema" audit "MotDePasseForteneofetch"
+
+==== Audit MySQL (OWASP checks) ====
+Version: 11.8.3-MariaDB-1+b1 from Debian
+SSL: YES
+Paramètres sensibles:
+  local_infile = OFF
+  log_bin_trust_function_creators = OFF
+  secure_file_priv = /var/lib/mysql-files/
+  skip_show_database = OFF
+  sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+Comptes sans mot de passe:
+  mariadb.sys@localhost
+Comptes avec SUPER:
+  root@localhost
+Privilèges par schéma:
+  mysql - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'localhost' => SELECT
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "MotDePasseForteneofetch"
+
+==== Audit MySQL (OWASP checks) ====
+Version: 11.8.3-MariaDB-1+b1 from Debian
+SSL: YES
+Paramètres sensibles:
+  local_infile = OFF
+  log_bin_trust_function_creators = OFF
+  secure_file_priv = /var/lib/mysql-files/
+  skip_show_database = OFF
+  sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+Comptes sans mot de passe:
+  mariadb.sys@localhost
+Comptes avec SUPER:
+  root@localhost
+Privilèges par schéma:
+  mysql - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'localhost' => SELECT
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "ALTER USER 'mariadb.sys'@'localhost' ACCOUNT LOCK;"
+[sudo] Mot de passe de generationlinux : 
+Désolé, essayez de nouveau.
+[sudo] Mot de passe de generationlinux : 
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php demo:sqli mysql "mysql:host=127.0.0.1;dbname=test" audit "MotDePasseForteneofetch"
+
+==== Démo SQLi vs Requêtes préparées ====
+Connexion échouée: SQLSTATE[HY000] [1049] Unknown database 'test'
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "CREATE DATABASE IF NOT EXISTS test;"
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "GRANT CREATE, INSERT, SELECT ON test.* TO 'audit'@'localhost';"
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "GRANT CREATE, INSERT, SELECT ON test.* TO 'audit'@'127.0.0.1';"
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "FLUSH PRIVILEGES;"                                             
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php demo:sqli mysql "mysql:host=127.0.0.1;dbname=test" audit "MotDePasseForteneofetch"
+
+==== Démo SQLi vs Requêtes préparées ====
+Création table démo si absente...
+
+[INSECURE] Construction de requête concaténée...
+Résultat INSECURE: [{"id":1,"username":"admin","secret":"flag{top_secret}"},{"id":2,"username":"alice","secret":"hello"}]
+
+[SECURE] Requête préparée avec paramètre...
+Résultat SECURE: []
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php demo:sqli mysql "mysql:unix_socket=/var/run/mysqld/mysqld.sock;dbname=test" audit "MotDePasseForteneofetch"
+
+==== Démo SQLi vs Requêtes préparées ====
+Création table démo si absente...
+
+[INSECURE] Construction de requête concaténée...
+Résultat INSECURE: [{"id":1,"username":"admin","secret":"flag{top_secret}"},{"id":2,"username":"alice","secret":"hello"}]
+
+[SECURE] Requête préparée avec paramètre...
+Résultat SECURE: []
+                                                                                                                                                                                                    
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ 

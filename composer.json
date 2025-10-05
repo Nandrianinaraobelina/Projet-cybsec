@@ -1,0 +1,17 @@
+{
+	"name": "bugbounti/php-db-auditor",
+	"description": "CLI d'analyse et de sécurisation MySQL et PostgreSQL (OWASP, SQLi)",
+	"type": "project",
+	"require": {
+		"php": ">=8.0",
+		"ext-pdo": "*"
+	},
+	"autoload": {
+		"psr-4": {
+			"App\\": "src/"
+		}
+	},
+	"bin": [
+		"scripts/analyze.php"
+	]
+}

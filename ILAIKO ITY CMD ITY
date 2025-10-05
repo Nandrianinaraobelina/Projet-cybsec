@@ -1,0 +1,192 @@
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:unix_socket=/var/run/mysqld/mysqld.sock;dbname=information_schema" root ""
+
+
+==== Audit MySQL (OWASP checks) ====
+Connexion MySQL échouée: SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "motdepasseforte"
+
+==== Audit MySQL (OWASP checks) ====
+Version: 11.8.3-MariaDB-1+b1 from Debian
+SSL: YES
+Paramètres sensibles:
+  local_infile = ON
+  log_bin_trust_function_creators = OFF
+  secure_file_priv = 
+  skip_show_database = OFF
+  sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+Comptes sans mot de passe:
+  mariadb.sys@localhost
+Comptes avec SUPER:
+  root@localhost
+  mysql@localhost
+Privilèges par schéma:
+  mysql - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'127.0.0.1' => SELECT
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php demo:sqli mysql "mysql:host=127.0.0.1;dbname=test" root "motdepasseforte"   
+
+==== Démo SQLi vs Requêtes préparées ====
+Connexion échouée: SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "CREATE USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForte!23';"
+sudo mysql -e "GRANT SELECT ON information_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON performance_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON mysql.* TO 'audit'@'127.0.0.1'; FLUSH PRIVILEGES;"
+php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "123456789!23"      
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "CREATE USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForteneofetch';"
+sudo mysql -e "GRANT SELECT ON information_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON performance_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON mysql.* TO 'audit'@'127.0.0.1'; FLUSH PRIVILEGES;"
+php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "123456789neofetch"
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "CREATE USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForte!23';"
+sudo mysql -e "GRANT SELECT ON information_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON performance_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON mysql.* TO 'audit'@'127.0.0.1'; FLUSH PRIVILEGES;"
+php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "123456789!23"      
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "CREATE USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForteneofetch';"
+sudo mysql -e "GRANT SELECT ON information_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON performance_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON mysql.* TO 'audit'@'127.0.0.1'; FLUSH PRIVILEGES;"
+php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "123456789neofetch"
+[sudo] Mot de passe de generationlinux : 
+--------------
+CREATE USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForteneofetch'
+--------------
+
+ERROR 1396 (HY000) at line 1: Operation CREATE USER failed for 'audit'@'127.0.0.1'
+--------------
+GRANT SELECT ON information_schema.* TO 'audit'@'127.0.0.1'
+--------------
+
+ERROR 1044 (42000) at line 1: Access denied for user 'root'@'localhost' to database 'information_schema'
+
+==== Audit MySQL (OWASP checks) ====
+Connexion MySQL échouée: SQLSTATE[HY000] [1045] Access denied for user 'audit'@'localhost' (using password: YES)
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -e "ALTER USER 'audit'@'127.0.0.1' IDENTIFIED BY 'MotDePasseForteneofetch';"
+sudo mysql -e "GRANT SELECT, SHOW DATABASES ON *.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON performance_schema.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "GRANT SELECT ON mysql.* TO 'audit'@'127.0.0.1';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "MotDePasseForteneofetch"
+
+==== Audit MySQL (OWASP checks) ====
+Version: 11.8.3-MariaDB-1+b1 from Debian
+SSL: YES
+Paramètres sensibles:
+  local_infile = ON
+  log_bin_trust_function_creators = OFF
+  secure_file_priv = 
+  skip_show_database = OFF
+  sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+Comptes sans mot de passe:
+  mariadb.sys@localhost
+Comptes avec SUPER:
+  root@localhost
+  mysql@localhost
+Privilèges par schéma:
+  mysql - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'127.0.0.1' => SELECT
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:unix_socket=/var/run/mysqld/mysqld.sock;dbname=information_schema" root ""
+
+==== Audit MySQL (OWASP checks) ====
+Connexion MySQL échouée: SQLSTATE[HY000] [1698] Access denied for user 'root'@'localhost'
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ echo -e "[mysqld]\nlocal_infile=0\nsecure_file_priv=/var/lib/mysql-files" | sudo tee /etc/mysql/conf.d/99-secure-file.cnf >/dev/null
+sudo mkdir -p /var/lib/mysql-files
+sudo chown mysql:mysql /var/lib/mysql-files
+sudo chmod 750 /var/lib/mysql-files
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo systemctl restart mariadb || sudo system
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ mysql -S /var/run/mysqld/mysqld.sock -e "SHOW VARIABLES LIKE 'local_infile'; SHOW VARIABLES LIKE 'secure_file_priv';"
+ERROR 1045 (28000): Access denied for user 'generationlinux'@'localhost' (using password: NO)
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -S /var/run/mysqld/mysqld.sock -e "SHOW VARIABLES LIKE 'local_infile'; SHOW VARIABLES LIKE 'secure_file_priv';"
++---------------+-------+
+| Variable_name | Value |
++---------------+-------+
+| local_infile  | OFF   |
++---------------+-------+
++------------------+-----------------------+
+| Variable_name    | Value                 |
++------------------+-----------------------+
+| secure_file_priv | /var/lib/mysql-files/ |
++------------------+-----------------------+
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ sudo mysql -u root -S /var/run/mysqld/mysqld.sock -e "SHOW VARIABLES LIKE 'local_infile'; SHOW VARIABLES LIKE 'secure_file_priv';"
++---------------+-------+
+| Variable_name | Value |
++---------------+-------+
+| local_infile  | OFF   |
++---------------+-------+
++------------------+-----------------------+
+| Variable_name    | Value                 |
++------------------+-----------------------+
+| secure_file_priv | /var/lib/mysql-files/ |
++------------------+-----------------------+
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ mysql -h 127.0.0.1 -P 3306 -u audit -p -e "SHOW VARIABLES LIKE 'local_infile'; SHOW VARIABLES LIKE 'secure_file_priv';"
+Enter password: 
+WARNING: option --ssl-verify-server-cert is disabled, because of an insecure passwordless login.
+ERROR 1045 (28000): Access denied for user 'audit'@'localhost' (using password: NO)
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ mysql -h 127.0.0.1 -P 3306 -u audit -p -e "SHOW VARIABLES LIKE 'local_infile'; SHOW VARIABLES LIKE 'secure_file_priv';"
+Enter password: 
++---------------+-------+
+| Variable_name | Value |
++---------------+-------+
+| local_infile  | OFF   |
++---------------+-------+
++------------------+-----------------------+
+| Variable_name    | Value                 |
++------------------+-----------------------+
+| secure_file_priv | /var/lib/mysql-files/ |
++------------------+-----------------------+
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ php scripts/analyze.php audit:mysql "mysql:host=127.0.0.1;port=3306;dbname=information_schema" audit "MotDePasseForteneofetch"
+
+==== Audit MySQL (OWASP checks) ====
+Version: 11.8.3-MariaDB-1+b1 from Debian
+SSL: YES
+Paramètres sensibles:
+  local_infile = OFF
+  log_bin_trust_function_creators = OFF
+  secure_file_priv = /var/lib/mysql-files/
+  skip_show_database = OFF
+  sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+Comptes sans mot de passe:
+  mariadb.sys@localhost
+Comptes avec SUPER:
+  root@localhost
+  mysql@localhost
+Privilèges par schéma:
+  mysql - 'audit'@'127.0.0.1' => SELECT
+  performance_schema - 'audit'@'127.0.0.1' => SELECT
+                                                                                                                                                 
+┌──(generationlinux㉿nandrianina)-[/run/…/generationlinux/5A5E29645E2939E1/PROJET/BugBounti PHP]
+└─$ 
